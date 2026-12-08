@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learnify - Teaching App</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#202638;font-family:Arial,sans-serif}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#fff;box-shadow:0 0 25px #17255412}
+header{padding:22px 18px 18px;background:#243b73;color:#fff;border-radius:0 0 22px 22px}
+.top{display:flex;align-items:center;justify-content:space-between}.logo{font-size:22px;font-weight:800}.avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:#243b73;display:grid;place-items:center;font-weight:bold}
+header h1{font-size:23px;margin:22px 0 7px}header p{font-size:14px;color:#dbe5ff;margin:0 0 15px}
+.search{width:100%;padding:13px 14px;border:0;border-radius:11px;font-size:14px;outline:none}
+main{padding:18px 16px 88px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:7px 0 13px}.section-title h2{font-size:18px;margin:0}.muted{color:#7b8497;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:23px}.stat{background:#f2f5ff;border-radius:12px;padding:13px 8px;text-align:center}.stat strong{display:block;font-size:20px;color:#243b73}.stat span{font-size:11px;color:#68728a}
+.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:24px}.subject{padding:14px;border:1px solid #e8ebf3;border-radius:14px;background:white;text-align:left;cursor:pointer}.subject .emoji{font-size:25px}.subject h3{font-size:14px;margin:9px 0 4px}.subject p{font-size:12px;color:#7b8497;margin:0}
+.lesson{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #eceef5;border-radius:14px;margin-bottom:10px}.lesson-icon{width:65px;height:65px;flex-shrink:0;border-radius:11px;background:#e7edff;display:grid;place-items:center;font-size:27px}.lesson-info{flex:1;min-width:0}.lesson-info h3{font-size:14px;margin:0 0 5px}.lesson-info p{font-size:12px;color:#7b8497;margin:0 0 9px}.progress{height:5px;border-radius:5px;background:#e8ebf3;overflow:hidden}.progress span{display:block;height:100%;background:#4869d9;border-radius:5px}.small-btn{background:#243b73;color:white;border:0;border-radius:8px;padding:9px 11px;font-weight:bold;font-size:12px;cursor:pointer}
+.panel{background:#fff8e9;border-radius:14px;padding:15px;margin-top:22px}.panel h3{margin:0 0 5px;font-size:15px}.panel p{margin:0 0 12px;font-size:12px;color:#776b53}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;justify-content:space-around;padding:11px 6px calc(11px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eceef5;z-index:5}
+nav button{border:0;background:transparent;color:#788197;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}nav button b{font-size:19px}nav button.active{color:#243b73;font-weight:bold}
+.screen{display:none}.screen.active{display:block}.back{border:0;background:#eef1fa;padding:9px 12px;border-radius:9px;margin-bottom:15px;cursor:pointer}
+.video-box{background:#17233f;color:#fff;border-radius:15px;min-height:175px;display:grid;place-items:center;text-align:center;padding:20px;margin-bottom:16px}.video-box span{font-size:42px}.video-box p{font-size:13px;color:#d5def4}
+.quiz-option{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;background:#f6f7fb;border:1px solid #e5e8f0;border-radius:10px;cursor:pointer}.quiz-option.selected{border-color:#4869d9;background:#edf1ff}.notice{font-size:13px;margin-top:12px;color:#243b73}
+footer{text-align:center;color:#9299a9;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top"><div class="logo">📘 Learnify</div><div class="avatar">S</div></div>
+ <h1 id="greeting">Learn something new!</h1>
+ <p>Your personal learning space, every day.</p>
+ <input id="search" class="search" placeholder="🔎 Search lessons or subjects..." aria-label="Search lessons">
+</header>
+<main>
+ <section id="homeScreen" class="screen active">
+  <div class="section-title"><h2>Your learning</h2><span class="muted">This week</span></div>
+  <div class="stats"><div class="stat"><strong id="completedCount">2</strong><span>Lessons done</span></div><div class="stat"><strong>3</strong><span>Subjects</span></div><div class="stat"><strong id="streak">4 days</strong><span>Study streak</span></div></div>
+  <div class="section-title"><h2>Explore subjects</h2><span class="muted">Choose one</span></div>
+  <div class="subjects" id="subjects">
+   <button class="subject" data-subject="Mathematics"><div class="emoji">➗</div><h3>Mathematics</h3><p>Numbers & problem solving</p></button>
+   <button class="subject" data-subject="Science"><div class="emoji">🔬</div><h3>Science</h3><p>Explore the world</p></button>
+   <button class="subject" data-subject="English"><div class="emoji">📚</div><h3>English</h3><p>Reading & grammar</p></button>
+   <button class="subject" data-subject="Computer"><div class="emoji">💻</div><h3>Computer</h3><p>Digital skills & coding</p></button>
+  </div>
+  <div class="section-title"><h2>Continue learning</h2><span class="muted">All lessons</span></div>
+  <div id="lessonList"></div>
+  <div class="panel"><h3>📝 Quick knowledge check</h3><p>Try a short quiz and test what you know.</p><button class="small-btn" id="quizStart">Start quiz →</button></div>
+ </section>
+
+ <section id="lessonScreen" class="screen">
+  <button class="back" data-go="homeScreen">← Back to home</button>
+  <div class="video-box"><div><span>▶️</span><p>Lesson preview</p></div></div>
+  <h2 id="lessonTitle">Lesson title</h2>
+  <p id="lessonDescription" class="muted">Lesson description</p>
+  <h3>What you'll learn</h3>
+  <p id="lessonBody">Study the key idea, review the example, and practise with the quiz.</p>
+  <button class="small-btn" id="markComplete">✓ Mark lesson complete</button>
+  <p id="lessonNotice" class="notice"></p>
+ </section>
+
+ <section id="quizScreen" class="screen">
+  <button class="back" data-go="homeScreen">← Back to home</button>
+  <h2>Quick quiz</h2><p class="muted">Choose the best answer.</p>
+  <div id="quizArea"></div>
+  <button class="small-btn" id="submitQuiz">Check answer</button>
+  <p id="quizResult" class="notice"></p>
+ </section>
+
+ <section id="progressScreen" class="screen">
+  <h2>Your progress</h2><p class="muted">A little learning every day adds up.</p>
+  <div class="stats"><div class="stat"><strong id="progressCompleted">2</strong><span>Completed</span></div><div class="stat"><strong>4</strong><span>Subjects</span></div><div class="stat"><strong id="progressPercent">25%</strong><span>Progress</span></div></div>
+  <h3>Lesson completion</h3><div id="progressList"></div>
+ </section>
+
+ <section id="profileScreen" class="screen">
+  <h2>Student profile</h2>
+  <div class="lesson"><div class="lesson-icon">👩‍🎓</div><div class="lesson-info"><h3>Student</h3><p>Learning with Learnify</p></div></div>
+  <h3>Learning goals</h3>
+  <p class="muted">Try to complete one lesson each day. Revisit difficult topics and practise regularly.</p>
+  <button class="small-btn" id="resetProgress">Reset learning progress</button>
+  <p id="profileNotice" class="notice"></p>
+ </section>
+</main>
+<footer>Learnify • Learn at your own pace</footer>
+<nav>
+ <button class="active" data-go="homeScreen"><b>⌂</b>Home</button>
+ <button data-go="progressScreen"><b>▥</b>Progress</button>
+ <button data-go="quizScreen"><b>✓</b>Quiz</button>
+ <button data-go="profileScreen"><b>☻</b>Profile</button>
+</nav>
+</div>
+<script>
+const lessons = [
+ {id:1,subject:"Mathematics",title:"Introduction to fractions",duration:"8 min",progress:60,emoji:"➗",description:"Understand parts of a whole.",body:"A fraction represents a part of a whole. In 1/2, the top number (1) is the numerator and the bottom number (2) is the denominator. Example: one slice from a pizza cut into two equal slices is 1/2."},
+ {id:2,subject:"Science",title:"The solar system",duration:"12 min",progress:25,emoji:"🪐",description:"Meet the Sun and its planets.",body:"The solar system includes the Sun and the objects that orbit it. There are eight recognised planets. Earth is the third planet from the Sun."},
+ {id:3,subject:"English",title:"Parts of speech",duration:"10 min",progress:0,emoji:"📚",description:"Learn nouns, verbs and adjectives.",body:"A noun names a person, place, thing or idea. A verb expresses an action or state. An adjective describes a noun. Example: The clever student reads."},
+ {id:4,subject:"Computer",title:"What is an algorithm?",duration:"9 min",progress:0,emoji:"💻",description:"Learn the basics of step-by-step instructions.",body:"An algorithm is a clear sequence of steps for solving a problem. For example, a recipe is like an algorithm: follow each step in order to reach the result."}
+];
+let completed = JSON.parse(localStorage.getItem("learnifyCompleted") || "[]");
+let currentLesson = null;
+let selectedAnswer = null;
+const questions = [
+ {q:"Which planet do we live on?",options:["Mars","Earth","Jupiter"],answer:1},
+ {q:"What is 1/2 called?",options:["One half","One third","One whole"],answer:0},
+ {q:"Which one is a programming step list?",options:["Algorithm","Planet","Adjective"],answer:0}
+];
+let questionIndex = 0;
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));
+ window.scrollTo(0,0);
+ if(id==="progressScreen") renderProgress();
+}
+function renderLessons(filter=""){
+ const list=document.getElementById("lessonList");
+ const filtered=lessons.filter(l=>(l.title+" "+l.subject).toLowerCase().includes(filter.toLowerCase()));
+ list.innerHTML="";
+ if(!filtered.length){list.innerHTML='<p class="muted">No lessons found. Try another search.</p>';return;}
+ filtered.forEach(l=>{
+  const done=completed.includes(l.id);
+  const el=document.createElement("div");el.className="lesson";
+  el.innerHTML=`<div class="lesson-icon">${l.emoji}</div><div class="lesson-info"><h3>${l.title}${done?" ✓":""}</h3><p>${l.subject} · ${l.duration}</p><div class="progress"><span style="width:${done?100:l.progress}%"></span></div></div><button class="small-btn">Open</button>`;
+  el.querySelector("button").addEventListener("click",()=>openLesson(l.id));
+  list.appendChild(el);
+ });
+}
+function updateStats(){
+ document.getElementById("completedCount").textContent=completed.length;
+ document.getElementById("progressCompleted").textContent=completed.length;
+ document.getElementById("progressPercent").textContent=Math.round(completed.length/lessons.length*100)+"%";
+}
+function openLesson(id){
+ currentLesson=lessons.find(l=>l.id===id);
+ document.getElementById("lessonTitle").textContent=currentLesson.title;
+ document.getElementById("lessonDescription").textContent=currentLesson.subject+" · "+currentLesson.duration+" · "+currentLesson.description;
+ document.getElementById("lessonBody").textContent=currentLesson.body;
+ document.getElementById("lessonNotice").textContent=completed.includes(id)?"You have completed this lesson.":"";
+ document.getElementById("markComplete").textContent=completed.includes(id)?"✓ Completed":"✓ Mark lesson complete";
+ showScreen("lessonScreen");
+}
+document.getElementById("markComplete").addEventListener("click",()=>{
+ if(!currentLesson)return;
+ if(!completed.includes(currentLesson.id)){completed.push(currentLesson.id);localStorage.setItem("learnifyCompleted",JSON.stringify(completed));}
+ document.getElementById("lessonNotice").textContent="Great work! Your progress has been saved on this device.";
+ document.getElementById("markComplete").textContent="✓ Completed";
+ renderLessons(document.getElementById("search").value);updateStats();
+});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
+document.querySelectorAll("[data-subject]").forEach(b=>b.addEventListener("click",()=>{
+ document.getElementById("search").value=b.dataset.subject;renderLessons(b.dataset.subject);
+ document.getElementById("lessonList").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+document.querySelectorAll("[data-go='homeScreen']").forEach(b=>b.addEventListener("click",()=>{renderLessons(document.getElementById("search").value);}));
+document.getElementById("search").addEventListener("input",e=>renderLessons(e.target.value));
+function renderQuiz(){
+ selectedAnswer=null;
+ const q=questions[questionIndex%questions.length];
+ document.getElementById("quizArea").innerHTML=`<h3>${questionIndex+1}. ${q.q}</h3>`+q.options.map((o,i)=>`<button class="quiz-option" data-answer="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("");
+ document.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>{
+  selectedAnswer=Number(b.dataset.answer);
+  document.querySelectorAll("[data-answer]").forEach(x=>x.classList.toggle("selected",x===b));
+  document.getElementById("quizResult").textContent="";
+ }));
+ document.getElementById("quizResult").textContent="";
+}
+document.getElementById("quizStart").addEventListener("click",()=>{questionIndex=0;renderQuiz();showScreen("quizScreen");});
+document.querySelector("nav button[data-go='quizScreen']").addEventListener("click",()=>{renderQuiz();});
+document.getElementById("submitQuiz").addEventListener("click",()=>{
+ if(selectedAnswer===null){document.getElementById("quizResult").textContent="Please select an answer first.";return;}
+ const q=questions[questionIndex%questions.length];
+ if(selectedAnswer===q.answer){
+  document.getElementById("quizResult").textContent="Correct! Well done. 🎉";
+  questionIndex=(questionIndex+1)%questions.length;
+  setTimeout(renderQuiz,1100);
+ }else{document.getElementById("quizResult").textContent="Not quite. Try again!";}
+});
+function renderProgress(){
+ updateStats();
+ const el=document.getElementById("progressList");el.innerHTML="";
+ lessons.forEach(l=>{
+  const done=completed.includes(l.id);
+  const row=document.createElement("div");row.className="lesson";
+  row.innerHTML=`<div class="lesson-icon">${done?"✅":l.emoji}</div><div class="lesson-info"><h3>${l.title}</h3><p>${done?"Completed":"Not completed yet"}</p><div class="progress"><span style="width:${done?100:0}%"></span></div></div>`;
+  el.appendChild(row);
+ });
+}
+document.getElementById("resetProgress").addEventListener("click",()=>{
+ completed=[];localStorage.removeItem("learnifyCompleted");updateStats();renderLessons();renderProgress();
+ document.getElementById("profileNotice").textContent="Your progress has been reset.";
+});
+renderLessons();updateStats();
+</script>
+</body>
+</html>
